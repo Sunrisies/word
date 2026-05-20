@@ -1,0 +1,74 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 单词表
+model Word {
+  id          String   @id @default(cuid())
+  word        String   @unique // 英文单词
+  phonetic    String?  // 音标
+  translation String   // 中文释义
+  example     String?  // 例句
+  exampleZh   String?  // 例句中文翻译
+  category    String   @default("general") // 分类：general, cet4, cet6, ielts, toefl
+  difficulty  Int      @default(1) // 难度等级 1-5
+  createdAt   DateTime @default(now())
+
+  progress    Progress[]
+
+  @@index([category])
+  @@index([difficulty])
+}
+
+// 学习进度表
+model Progress {
+  id              String   @id @default(cuid())
+  wordId          String
+  word            Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  familiarity     Int      @default(0) // 熟悉度：0=陌生, 1=模糊, 2=熟悉, 3=掌握
+  correctCount    Int      @default(0) // 正确次数
+  wrongCount      Int      @default(0) // 错误次数
+  lastReviewedAt  DateTime @default(now()) // 上次复习时间
+  nextReviewAt    DateTime @default(now()) // 下次复习时间（基于SM-2算法）
+  easeFactor      Float    @default(2.5) // SM-2算法的难度因子
+  interval        Int      @default(0) // 复习间隔（天）
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([wordId])
+  @@index([nextReviewAt])
+  @@index([familiarity])
+}
+
+// 学习记录表
+model StudyLog {
+  id          String   @id @default(cuid())
+  date        DateTime @default(now()) // 学习日期
+  newWords    Int      @default(0) // 新学单词数
+  reviewWords Int      @default(0) // 复习单词数
+  correctRate Float    @default(0) // 正确率
+  studyTime   Int      @default(0) // 学习时长（分钟）
+
+  @@index([date])
+}
+
+// 设置表
+model Settings {
+  id              String   @id @default("default")
+  dailyNewWords   Int      @default(20) // 每日新词目标
+  dailyReviewWords Int     @default(50) // 每日复习目标
+  voiceType       String   @default("en-US") // 发音类型：en-US, en-GB
+  autoPlayVoice   Boolean  @default(true) // 自动播放发音
+  showPhonetic    Boolean  @default(true) // 显示音标
+  updatedAt       DateTime @updatedAt
+}

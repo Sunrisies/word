@@ -3,7 +3,15 @@
     "allow": [
       "Read(//c/Users/hover/.claude/skills/**)",
       "Read(//mnt/**)",
-      "Bash(npx create-next-app@latest *)"
+      "Bash(npx create-next-app@latest *)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm dlx *)",
+      "Bash(node -e \"const { PrismaClient } = require\\('@prisma/client'\\); const prisma = new PrismaClient\\(\\); console.log\\('Prisma initialized'\\);\")",
+      "Bash(node scripts/seed.mjs)",
+      "Bash(pnpm node *)",
+      "Bash(pnpm remove *)",
+      "Bash(pnpm dev *)",
+      "Bash(taskkill *)"
     ]
   }
 }

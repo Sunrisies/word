@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/hover/.claude/skills/**)",
+      "Read(//mnt/**)",
+      "Bash(npx create-next-app@latest *)"
+    ]
+  }
+}

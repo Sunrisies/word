@@ -52,7 +52,7 @@ export default async function HomePage() {
           })}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <Link href="/study" className="group relative overflow-hidden bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl p-8 hover:scale-[1.02] transition-transform duration-300">
             <div className="relative z-10">
               <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-4">
@@ -60,6 +60,26 @@ export default async function HomePage() {
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">开始学习</h3>
               <p className="text-indigo-100">学习新单词，巩固记忆</p>
+            </div>
+          </Link>
+
+          <Link href="/quiz" className="group relative overflow-hidden bg-gradient-to-br from-green-600 to-emerald-600 rounded-2xl p-8 hover:scale-[1.02] transition-transform duration-300">
+            <div className="relative z-10">
+              <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-4">
+                <BarChart3 className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">测试模式</h3>
+              <p className="text-green-100">英译中/中译英/听写</p>
+            </div>
+          </Link>
+
+          <Link href="/stats" className="group relative overflow-hidden bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-all duration-300">
+            <div className="relative z-10">
+              <div className="w-12 h-12 rounded-xl bg-orange-500/20 flex items-center justify-center mb-4">
+                <BarChart3 className="w-6 h-6 text-orange-400" />
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">学习统计</h3>
+              <p className="text-gray-400">查看学习曲线和进度</p>
             </div>
           </Link>
 

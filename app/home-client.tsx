@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, Brain, BarChart3, Settings } from "lucide-react";
+import { BookOpen, Brain, BarChart3, Settings, AlertCircle } from "lucide-react";
 import { useTheme, themes } from "@/lib/theme";
 
 type PageProps = {
   totalWords: number;
   learnedWords: number;
+  wrongCount: number;
 };
 
-export default function HomeClient({ totalWords, learnedWords }: PageProps) {
+export default function HomeClient({ totalWords, learnedWords, wrongCount }: PageProps) {
   const { theme } = useTheme();
   const currentTheme = themes[theme];
 
@@ -17,6 +18,7 @@ export default function HomeClient({ totalWords, learnedWords }: PageProps) {
     { label: "词库总量", value: totalWords, icon: BookOpen },
     { label: "已掌握", value: learnedWords, icon: Brain },
     { label: "掌握率", value: `${totalWords > 0 ? Math.round((learnedWords / totalWords) * 100) : 0}%`, icon: BarChart3 },
+    { label: "错题数", value: wrongCount, icon: AlertCircle },
   ];
 
   return (
@@ -38,7 +40,7 @@ export default function HomeClient({ totalWords, learnedWords }: PageProps) {
           <p className="text-gray-400 text-lg">使用科学的间隔重复算法，高效记忆单词</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
           {stats.map((stat, index) => {
             const Icon = stat.icon;
             return (
@@ -57,7 +59,7 @@ export default function HomeClient({ totalWords, learnedWords }: PageProps) {
           })}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
           <Link href="/study" className="group relative overflow-hidden bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl p-8 hover:scale-[1.02] transition-transform duration-300">
             <div className="relative z-10">
               <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-4">
@@ -65,6 +67,21 @@ export default function HomeClient({ totalWords, learnedWords }: PageProps) {
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">开始学习</h3>
               <p className="text-indigo-100">学习新单词，巩固记忆</p>
+            </div>
+          </Link>
+
+          <Link href="/wrong" className="group relative overflow-hidden bg-gradient-to-br from-rose-600 to-red-600 rounded-2xl p-8 hover:scale-[1.02] transition-transform duration-300">
+            <div className="relative z-10">
+              <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-4 relative">
+                <AlertCircle className="w-6 h-6 text-white" />
+                {wrongCount > 0 && (
+                  <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1.5 rounded-full bg-white text-rose-600 text-xs font-bold flex items-center justify-center">
+                    {wrongCount > 99 ? "99+" : wrongCount}
+                  </span>
+                )}
+              </div>
+              <h3 className="text-2xl font-bold text-white mb-2">错题本</h3>
+              <p className="text-rose-100">集中复习答错的单词</p>
             </div>
           </Link>
 

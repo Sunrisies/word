@@ -21,6 +21,7 @@ export default function QuizClient({ words }: { words: Word[] }) {
   const [mode, setMode] = useState<QuizMode | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
+  const [wrongCount, setWrongCount] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [userInput, setUserInput] = useState("");
   const [showResult, setShowResult] = useState(false);
@@ -46,7 +47,19 @@ export default function QuizClient({ words }: { words: Word[] }) {
 
   const currentWord = words[currentIndex];
 
-  // 生成选项（英译中）
+  const reportWrong = (source: QuizMode, userAnswer: string) => {
+    fetch("/api/wrong", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        wordId: currentWord.id,
+        source: `quiz-${source}`,
+        userAnswer,
+      }),
+    }).catch(() => {});
+  };
+
+  // 生成选项(英译中)
   const generateOptions = () => {
     const options = [currentWord.translation];
     const otherWords = words.filter(w => w.id !== currentWord.id);
@@ -66,6 +79,9 @@ export default function QuizClient({ words }: { words: Word[] }) {
     setShowResult(true);
     if (answer === currentWord.translation) {
       setScore(score + 1);
+    } else {
+      setWrongCount(wrongCount + 1);
+      reportWrong("en-zh", answer);
     }
   };
 
@@ -74,6 +90,9 @@ export default function QuizClient({ words }: { words: Word[] }) {
     const isCorrect = userInput.trim().toLowerCase() === currentWord.word.toLowerCase();
     if (isCorrect) {
       setScore(score + 1);
+    } else {
+      setWrongCount(wrongCount + 1);
+      reportWrong("zh-en", userInput.trim());
     }
   };
 
@@ -82,6 +101,9 @@ export default function QuizClient({ words }: { words: Word[] }) {
     const isCorrect = userInput.trim().toLowerCase() === currentWord.word.toLowerCase();
     if (isCorrect) {
       setScore(score + 1);
+    } else {
+      setWrongCount(wrongCount + 1);
+      reportWrong("listening", userInput.trim());
     }
   };
 
@@ -182,8 +204,11 @@ export default function QuizClient({ words }: { words: Word[] }) {
           </div>
           <h2 className="text-3xl font-bold text-white mb-4">测试完成！</h2>
           <p className="text-gray-400 mb-2">正确：{score} / {words.length}</p>
-          <p className="text-gray-400 mb-8">正确率：{percentage}%</p>
-          <div className="flex gap-4 justify-center">
+          <p className="text-gray-400 mb-2">正确率：{percentage}%</p>
+          {wrongCount > 0 && (
+            <p className="text-rose-300 mb-4">本次错 {wrongCount} 题,已加入错题本</p>
+          )}
+          <div className="flex gap-4 justify-center flex-wrap mt-6">
             <Link
               href="/"
               className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 text-white rounded-lg hover:bg-white/20 transition-colors"
@@ -191,11 +216,29 @@ export default function QuizClient({ words }: { words: Word[] }) {
               <ArrowLeft className="w-4 h-4" />
               返回首页
             </Link>
+            {wrongCount > 0 && (
+              <>
+                <Link
+                  href="/wrong"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-rose-600 text-white rounded-lg hover:bg-rose-700 transition-colors"
+                >
+                  去错题本
+                </Link>
+                <Link
+                  href="/quiz?source=wrong"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-white/10 text-white rounded-lg hover:bg-white/20 transition-colors"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  练习所有错题
+                </Link>
+              </>
+            )}
             <button
               onClick={() => {
                 setMode(null);
                 setCurrentIndex(0);
                 setScore(0);
+                setWrongCount(0);
                 setCompleted(false);
               }}
               className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"

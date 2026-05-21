@@ -23,9 +23,24 @@ model Word {
   createdAt   DateTime @default(now())
 
   progress    Progress[]
+  wrongRecords WrongRecord[]
 
   @@index([category])
   @@index([difficulty])
+}
+
+// 错题记录表
+model WrongRecord {
+  id          String    @id @default(cuid())
+  wordId      String
+  word        Word      @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  source      String    // "quiz-en-zh" | "quiz-zh-en" | "quiz-listening"
+  userAnswer  String?
+  attemptedAt DateTime  @default(now())
+  resolvedAt  DateTime?
+
+  @@index([wordId])
+  @@index([resolvedAt])
 }
 
 // 学习进度表

@@ -13,7 +13,13 @@
       "Bash(pnpm dev *)",
       "Bash(taskkill *)",
       "Bash(Get-Process -Name node)",
-      "Bash(Stop-Process -Force)"
+      "Bash(Stop-Process -Force)",
+      "Bash(rtk ls *)",
+      "Bash(rtk read *)",
+      "Bash(rtk prisma *)",
+      "Bash(rtk grep *)",
+      "Bash(rtk lint *)",
+      "Bash(pnpm build *)"
     ]
   }
 }

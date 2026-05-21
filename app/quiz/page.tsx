@@ -1,8 +1,23 @@
 import QuizClient from "./quiz-client";
 import { prisma } from "@/lib/db";
 
-export default async function QuizPage() {
-  // 获取已学习的单词（有进度记录的）
+type SearchParams = Promise<{ source?: string }>;
+
+export default async function QuizPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const { source } = await searchParams;
+
+  if (source === "wrong") {
+    const words = await prisma.word.findMany({
+      where: { wrongRecords: { some: { resolvedAt: null } } },
+      take: 20,
+    });
+    return <QuizClient words={words} />;
+  }
+
   const learnedWords = await prisma.word.findMany({
     where: {
       progress: {
